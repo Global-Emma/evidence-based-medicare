@@ -10,18 +10,32 @@ export interface SmtpConfig {
   pass: string;
   from: string;
   to: string;
+  useGmailService: boolean;
 }
 
 export function getSmtpConfig(): SmtpConfig | null {
-  const host = process.env.SMTP_HOST?.trim();
-  const portRaw = process.env.SMTP_PORT?.trim();
-  const user = process.env.SMTP_USER?.trim();
-  const pass = process.env.SMTP_PASS?.trim();
+  const user = (
+    process.env.EMAIL_USER ||
+    process.env.EMAIL_SERVER_USER ||
+    process.env.SMTP_USER ||
+    ""
+  ).trim();
+  const pass = (
+    process.env.EMAIL_PASS ||
+    process.env.EMAIL_SERVER_PASSWORD ||
+    process.env.SMTP_PASS ||
+    ""
+  ).trim();
 
-  if (!host || !portRaw || !user || !pass) {
+  if (!user || !pass) {
     return null;
   }
 
+  const rawHost = (process.env.EMAIL_HOST || process.env.SMTP_HOST || "").trim();
+  const useGmailService = !rawHost && user.toLowerCase().includes("gmail.com");
+  const host = rawHost || "smtp.gmail.com";
+
+  const portRaw = (process.env.EMAIL_PORT || process.env.SMTP_PORT || "465").trim();
   const port = Number(portRaw);
   if (!Number.isInteger(port) || port <= 0) {
     return null;
@@ -33,8 +47,11 @@ export function getSmtpConfig(): SmtpConfig | null {
     secure: process.env.SMTP_SECURE === "true" || port === 465,
     user,
     pass,
-    from: process.env.MAIL_FROM?.trim() || `"${siteConfig.shortName}" <${user}>`,
+    from:
+      process.env.MAIL_FROM?.trim() ||
+      `"${siteConfig.shortName}" <${user}>`,
     to: process.env.MAIL_TO?.trim() || siteConfig.contact.email,
+    useGmailService,
   };
 }
 
@@ -55,20 +72,23 @@ let cachedTransporter: ReturnType<typeof nodemailer.createTransport> | null = nu
 let cachedKey = "";
 
 function getTransporter(config: SmtpConfig): ReturnType<typeof nodemailer.createTransport> {
-  const key = `${config.host}:${config.port}:${config.secure}:${config.user}`;
+  const key = `${config.useGmailService}:${config.host}:${config.port}:${config.secure}:${config.user}`;
   if (cachedTransporter && cachedKey === key) {
     return cachedTransporter;
   }
 
-  cachedTransporter = nodemailer.createTransport({
-    host: config.host,
-    port: config.port,
-    secure: config.secure,
-    auth: {
-      user: config.user,
-      pass: config.pass,
-    },
-  });
+  cachedTransporter = config.useGmailService
+    ? nodemailer.createTransport({
+      service: "gmail",
+      auth: { user: config.user, pass: config.pass },
+    })
+    : nodemailer.createTransport({
+      host: config.host,
+      port: config.port,
+      secure: config.secure,
+      auth: { user: config.user, pass: config.pass },
+    });
+
   cachedKey = key;
   return cachedTransporter;
 }

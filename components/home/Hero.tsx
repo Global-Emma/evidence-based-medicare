@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Activity, ArrowRight, Microscope, ShieldCheck } from "lucide-react";
@@ -9,6 +11,41 @@ const floatingBadges = [
   { label: "Comprehensive Medical Investigations", icon: Microscope, position: "bottom-20 -right-2 sm:-right-6" },
   { label: "Patient-Focused Services", icon: ShieldCheck, position: "-bottom-3 left-6" },
 ];
+
+interface HeroCardProps {
+  src: string;
+  alt: string;
+  title: string;
+  sizes: string;
+  priority?: boolean;
+  className?: string;
+}
+
+function HeroMediaCard({ src, alt, title, sizes, priority = false, className = "" }: HeroCardProps) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div className={`relative overflow-hidden border border-border bg-surface shadow-sm ${className}`}>
+      {!failed ? (
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes={sizes}
+          priority={priority}
+          onError={() => setFailed(true)}
+          className="object-cover transition duration-500 hover:scale-105"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary-dark via-primary to-secondary p-4 text-center text-xs text-white/90">
+          <span>Add {src}</span>
+        </div>
+      )}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+      <p className="relative z-10 flex h-full items-end p-4 text-sm font-semibold text-white">{title}</p>
+    </div>
+  );
+}
 
 export function Hero() {
   const prefersReduced = useReducedMotion();
@@ -40,7 +77,7 @@ export function Hero() {
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-primary-dark"
             >
               Book an Appointment
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/services"
@@ -57,27 +94,30 @@ export function Hero() {
 
         <div className="relative mx-auto w-full max-w-xl">
           <div className="grid grid-cols-12 gap-4">
-            <div className="col-span-8 overflow-hidden rounded-3xl border border-border bg-surface shadow-lg">
-              <div className="flex h-72 flex-col justify-between bg-gradient-to-br from-primary-dark via-primary to-secondary p-6 text-white sm:h-80">
-                <span className="w-fit rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium backdrop-blur-sm">
-                  Imaging Suite Placeholder
-                </span>
-                <div>
-                  <p className="text-lg font-semibold">Diagnostic Imaging Equipment</p>
-                  <p className="mt-1 text-xs text-accent">Replace: /images/hero/imaging-suite.jpg</p>
-                </div>
-              </div>
-            </div>
+            <HeroMediaCard
+              src="/images/hero/hero-imaging.jpg"
+              alt="Diagnostic imaging equipment at Evidence Based Medical Diagnostic Centre"
+              title="Diagnostic Imaging Equipment"
+              sizes="(max-width: 640px) 66vw, 380px"
+              priority
+              className="col-span-8 h-72 rounded-3xl shadow-lg sm:h-80"
+            />
 
             <div className="col-span-4 flex flex-col gap-4">
-              <div className="flex flex-1 flex-col justify-end rounded-2xl border border-border bg-mint-bg p-4 shadow-sm">
-                <p className="text-xs font-semibold text-primary-dark">Medical Professionals</p>
-                <p className="mt-1 text-[11px] text-muted">/images/hero/team.jpg</p>
-              </div>
-              <div className="flex flex-1 flex-col justify-end rounded-2xl border border-border bg-white p-4 shadow-sm">
-                <p className="text-xs font-semibold text-foreground">Laboratory Environment</p>
-                <p className="mt-1 text-[11px] text-muted">/images/hero/lab.jpg</p>
-              </div>
+              <HeroMediaCard
+                src="/images/hero/team.jpg"
+                alt="Medical professionals supporting diagnostic workflows"
+                title="Medical Professionals"
+                sizes="(max-width: 640px) 33vw, 190px"
+                className="min-h-[8.5rem] flex-1 rounded-2xl"
+              />
+              <HeroMediaCard
+                src="/images/hero/lab.jpg"
+                alt="Diagnostic laboratory testing environment"
+                title="Laboratory Environment"
+                sizes="(max-width: 640px) 33vw, 190px"
+                className="min-h-[8.5rem] flex-1 rounded-2xl"
+              />
             </div>
           </div>
 
@@ -89,7 +129,7 @@ export function Hero() {
               transition={{ duration: 0.4, delay: 0.2 + idx * 0.1 }}
               className={`absolute ${position} hidden items-center gap-2 rounded-2xl border border-border bg-white/95 px-3.5 py-2 text-xs font-semibold text-foreground shadow-md backdrop-blur-sm sm:flex`}
             >
-              <Icon className="h-4 w-4 shrink-0 text-primary" />
+              <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
               <span>{label}</span>
             </motion.div>
           ))}

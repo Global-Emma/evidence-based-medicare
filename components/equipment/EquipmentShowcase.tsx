@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { equipmentList } from "@/data/equipment";
+import Image from "next/image";
 
 const categories = ["All", "Radiology & Imaging", "Laboratory Analyzers", "Support & Storage"] as const;
 
@@ -27,20 +28,34 @@ export function EquipmentShowcase() {
         ))}
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((item) => (
-          <article key={item.id} className="group overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-            <div className="flex h-44 flex-col items-center justify-center bg-surface p-4 text-center">
-              <span className="rounded-full bg-mint-bg px-3 py-1 text-xs font-semibold text-primary">{item.category}</span>
-              <p className="mt-2 text-xs text-muted">Placeholder asset: {item.imageSrc}</p>
-            </div>
-            <div className="p-5">
-              <h2 className="text-lg font-bold text-foreground">{item.name}</h2>
-              <p className="mt-1.5 text-sm text-muted">{item.description}</p>
-            </div>
-          </article>
-        ))}
+<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+  {filtered.map((item) => (
+    <article
+      key={item.id}
+      className="group overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+    >
+      <div className="relative h-48 w-full overflow-hidden bg-surface">
+        <Image
+          src={item.imageSrc}
+          alt={item.name}
+          fill
+          loading="lazy"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover transition duration-300 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-linear-to-t from-black/35 via-transparent to-transparent" />
+        <span className="relative z-10 m-3 inline-block rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-sm">
+          {item.category}
+        </span>
       </div>
+
+      <div className="p-5">
+        <h2 className="text-lg font-bold text-foreground">{item.name}</h2>
+        <p className="mt-1.5 text-sm text-muted">{item.description}</p>
+      </div>
+    </article>
+  ))}
+</div>
     </div>
   );
 }
